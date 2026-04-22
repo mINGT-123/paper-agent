@@ -1,0 +1,41 @@
+[project]
+name = "papermind"
+version = "0.1.0"
+description = "PaperMind: a local RAG-based paper reading assistant with quality gates and algorithm verification"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "PaperMind Team" }
+]
+dependencies = [
+  "click>=8.1.7",
+  "chromadb>=0.5.5",
+  "langchain-chroma>=0.1.4",
+  "langchain>=0.2.14",
+  "langchain-text-splitters>=0.2.2",
+  "langchain-community>=0.2.12",
+  "langchain-ollama>=0.1.1",
+  "pymupdf>=1.24.9",
+  "streamlit>=1.37.1",
+  "ragas>=0.1.10",
+  "pandas>=2.2.2",
+  "pyyaml>=6.0.2",
+  "python-dotenv>=1.0.1",
+  "tqdm>=4.66.5",
+  "pillow>=10.4.0",
+  "pytesseract>=0.3.10"
+]
+
+[project.scripts]
+papermind = "papermind.cli:main"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["papermind*"]

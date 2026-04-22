@@ -1,0 +1,124 @@
+Metadata-Version: 2.4
+Name: papermind
+Version: 0.1.0
+Summary: PaperMind: a local RAG-based paper reading assistant with quality gates and algorithm verification
+Author: PaperMind Team
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: click>=8.1.7
+Requires-Dist: chromadb>=0.5.5
+Requires-Dist: langchain>=0.2.14
+Requires-Dist: langchain-text-splitters>=0.2.2
+Requires-Dist: langchain-community>=0.2.12
+Requires-Dist: langchain-ollama>=0.1.1
+Requires-Dist: pymupdf>=1.24.9
+Requires-Dist: streamlit>=1.37.1
+Requires-Dist: ragas>=0.1.10
+Requires-Dist: pandas>=2.2.2
+Requires-Dist: pyyaml>=6.0.2
+Requires-Dist: python-dotenv>=1.0.1
+Requires-Dist: tqdm>=4.66.5
+
+# PaperMind —— 带数据质量闭环与算法验证的论文阅读智能体
+
+## 项目周期
+2024.10 - 2025.01
+
+## 项目简介
+PaperMind 是一个基于 RAG 的本地化论文辅助阅读系统。项目通过自动化工具链、检索质量评估与 Prompt A/B 测试机制，构建可观测、可评估、可迭代的工程闭环。
+
+## 技术栈
+- Python
+- LangChain
+- ChromaDB
+- Ollama (Qwen3.5-4B)
+- Streamlit
+- RAGAS
+- PyMuPDF
+- Click
+
+## 核心能力
+1. 自动化工具链
+- 基于 Click 开发 CLI 流水线，将 PDF 解析、语义分块、向量索引构建、质量评估串联为一键命令。
+- 新论文入库时间可由手动流程（约 10 分钟）下降到自动化流程（约 30 秒，视机器性能而定）。
+
+2. 数据质量门禁
+- 提供 Chunk Validator，自动过滤低质量文本（例如纯引用页、过短片段、字符异常片段）。
+- 结合 RAGAS 对检索上下文进行召回率与相关性量化评估，确保索引质量可度量。
+
+3. 算法策略验证
+- 支持 Prompt 版本管理与 A/B 测试，比较不同策略（基础版 vs 思维链版）在延迟、Token 消耗与答案忠实度上的差异。
+- 结果可导出报告，支撑模型选型与策略上线决策。
+
+4. 可视化管理界面
+- 基于 Streamlit 提供控制台。
+- 支持动态切换 Prompt 版本、调整检索 Top-K，降低非技术人员调参门槛。
+
+## 快速开始
+
+### 1) 安装
+```bash
+cd F:/PaperMind
+python -m venv .venv
+.venv\\Scripts\\activate
+pip install -e .
+```
+
+### 2) 启动 Ollama 并拉取模型
+```bash
+ollama pull qwen3.5:4b
+ollama pull nomic-embed-text
+```
+
+### 3) 准备环境变量
+```bash
+copy .env.example .env
+```
+
+### 4) 一键入库
+将 PDF 放入 `data/pdfs` 后执行：
+```bash
+papermind ingest --pdf-dir data/pdfs --collection top_papers
+```
+
+### 5) 运行问答
+```bash
+papermind ask --question "这篇论文的主要贡献是什么？" --prompt-version baseline
+```
+
+### 6) 检索质量评估
+```bash
+papermind evaluate-retrieval --dataset data/processed/eval_dataset.csv --collection top_papers
+```
+
+### 7) Prompt A/B 测试
+```bash
+papermind ab-test --dataset data/processed/eval_dataset.csv --a baseline --b cot
+```
+
+### 8) 启动可视化界面
+```bash
+streamlit run streamlit_app/app.py
+```
+
+## 目录结构
+```text
+PaperMind/
+  data/
+  prompts/
+  papermind/
+    ingestion/
+    evaluation/
+    rag/
+    utils/
+  streamlit_app/
+  pyproject.toml
+  README.md
+```
+
+## 项目成果（预期）
+- 成功部署于本地环境，支持批量索引 50+ 篇论文。
+- 通过质量评估与策略筛选，将无效回答率降低约 30%。
+
+## 免责声明
+本项目用于学习与工程验证，评估指标与效果会受数据集质量、模型版本、硬件性能和参数设置影响。
